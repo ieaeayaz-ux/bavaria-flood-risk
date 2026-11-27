@@ -41,8 +41,7 @@ from 46 years of observed data, and compares them with the official values.
 
 ![Flood frequency curve](figures/flood_frequency_gumbel.png)
 
-
-A GEV fit (maximum likelihood, shape k = 0.22) matches the official values up to the 20-year flood (80.9 vs 82 m³/s) but overshoots at longer return periods (HQ100 = 127.9 vs 110 m³/s). Gumbel underestimates (98.1 m³/s). Depending on the distribution, HQ100 ranges from 98 to 128 m³/s. With only 46 years of data, the estimate for the 100-year flood is an extrapolation and depends strongly on the distribution choice and the shape parameter.
+![Gumbel vs GEV](figures/flood_frequency_gumbel_gev.png)
 
 ## Validation
 - The five largest floods in the processed data match the official LfU record
@@ -51,6 +50,9 @@ A GEV fit (maximum likelihood, shape k = 0.22) matches the official values up to
   by only 1.4 m³/s (98.1 to 99.5 m³/s). The remaining gap of about 10% to the
   official HQ100 is therefore mainly due to the choice of distribution: the Gumbel
   fit underestimates the 5 to 20-year floods.
+- A GEV fit (maximum likelihood, shape k = 0.22) matches the official values up to the 20-year flood (80.9 vs 82 m³/s) but overshoots at longer return periods (HQ100 = 127.9 vs 110 m³/s). 
+- Gumbel underestimates (98.1 m³/s). Depending on the distribution, HQ100 ranges from 98 to 128 m³/s. With only 46 years of data, the estimate for the 100-year flood is an extrapolation and depends strongly on the distribution choice and the shape parameter.
+
 
 ## Limitations and next steps
 - Gumbel has a fixed shape and cannot follow the curvature of the observed floods.
@@ -58,6 +60,15 @@ A GEV fit (maximum likelihood, shape k = 0.22) matches the official values up to
 - No floods above 60 m³/s occurred after 2012. The method assumes flood behaviour
   does not change over time (stationarity), which may not hold under climate change.
 - Recent data (2023 onwards) is raw data that has not yet been checked by the agency.
+- The estimate of HQ100 depends strongly on the distribution (98 to 128 m³/s).
+  Next step: quantify this uncertainty with a bootstrap confidence interval.
+-  Bootstrap 95% confidence intervals (1000 resamples) for HQ100: Gumbel 81 to 112 m³/s,
+ -  GEV 87 to 265 m³/s. The official value (110 m³/s) lies inside both. The GEV interval
+ -  is much wider because its shape parameter is poorly constrained by 46 years of data;
+ - the narrow Gumbel interval reflects its fixed shape, not higher reliability.
+
+![HQ100 bootstrap](figures/hq100_bootstrap.png)
 
 ## How to run
 Open MATLAB in the repository folder and run `scripts/flood_frequency.m`.
+

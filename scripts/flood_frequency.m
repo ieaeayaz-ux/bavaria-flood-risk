@@ -140,3 +140,53 @@ title('Flood frequency, Kauerndorf gauge (Schorgast): Gumbel vs GEV');
 legend('Observed annual maxima', 'Gumbel', 'GEV', 'Official LfU', 'Location', 'northwest');
 grid on;
 exportgraphics(gcf, 'figures/flood_frequency_gumbel_gev.png', 'Resolution', 300);
+
+%% Step 10: Bootstrap confidence intervals for HQ100
+rng(1);                      % fixed random seed: same result every run
+nBoot = 1000;                % number of resamples
+p100  = 1 - 1/100;           % non-exceedance probability of the 100-year flood
+
+HQ100_gum = nan(nBoot, 1);
+HQ100_gev = nan(nBoot, 1);
+
+ws = warning('off', 'all');  % hide fitting warnings during the loop
+for b = 1:nBoot
+    % 1. Draw 46 years at random from your 46 years, with replacement
+    Qb = Q(randi(n, n, 1));
+
+    % 2. Refit Gumbel and store HQ100
+    a  = sqrt(6) * std(Qb) / pi;
+    ub = mean(Qb) - 0.5772 * a;
+    HQ100_gum(b) = ub + a * (-log(-log(p100)));
+
+    % 3. Refit GEV and store HQ100 (skip if the fit fails)
+    try
+        pb = gevfit(Qb);
+        HQ100_gev(b) = gevinv(p100, pb(1), pb(2), pb(3));
+    catch
+    end
+end
+warning(ws);                 % turn warnings back on
+
+% 95% confidence intervals: the middle 95% of the 1000 results
+ci_gum = prctile(HQ100_gum, [2.5 97.5]);
+ci_gev = prctile(HQ100_gev, [2.5 97.5]);
+
+fprintf('\nHQ100 Gumbel: %.1f m3/s, 95%% interval %.1f to %.1f\n', QT(end),     ci_gum(1), ci_gum(2));
+fprintf('HQ100 GEV:    %.1f m3/s, 95%% interval %.1f to %.1f\n',  QT_gev(end), ci_gev(1), ci_gev(2));
+fprintf('Failed GEV fits: %d of %d\n', sum(isnan(HQ100_gev)), nBoot);
+
+% Plot the spread of HQ100 from all resamples
+figure;
+edges = 50:5:300;                       % same bars for both models
+histogram(HQ100_gum, edges, 'FaceAlpha', 0.6); hold on;
+histogram(HQ100_gev, edges, 'FaceAlpha', 0.6);
+xline(110, 'k--', 'Official LfU', 'LineWidth', 1.5);
+xlim([50 300]);
+xlabel('HQ100 (m^3/s)');
+ylabel('Number of bootstrap samples');
+title('Uncertainty of HQ100, Kauerndorf gauge (1000 bootstrap samples)');
+legend('Gumbel', 'GEV', 'Location', 'northeast');
+grid on;
+fprintf('GEV samples above 300 m3/s (not shown): %d\n', sum(HQ100_gev > 300));
+exportgraphics(gcf, 'figures/hq100_bootstrap.png', 'Resolution', 300);
