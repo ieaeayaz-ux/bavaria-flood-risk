@@ -32,13 +32,18 @@ for y = [2023 2024]
     disp(table(monthNr, nDays, 'VariableNames', {'Month','Days'}))
 end
 
-keep = (data.HydroYear >= 1979) & (data.HydroYear <= 2025) & (data.HydroYear ~= 2024);
+
+%% Step 4: Keep only complete hydrological years
+
+startYear = 1979;
+endYear   = 2025;      % 2021 = same period as the official LfU statistics; 2025 = all available data
+keep = (data.HydroYear >= startYear) & (data.HydroYear <= endYear) & (data.HydroYear ~= 2024);
 data = data(keep, :);
+fprintf('Number of hydrological years used: %d\n', numel(unique(data.HydroYear)));
 
-numel(unique(data.HydroYear))
-
+% Date of the largest flood in the record
 [~, i] = max(data.Maximum);
-data(i, :)
+fprintf('Largest flood: %.1f m3/s on %s\n', data.Maximum(i), string(data.Datum(i)));
 
 %% Step 5: Annual maximum series
 % Check for empty values in the Maximum column
