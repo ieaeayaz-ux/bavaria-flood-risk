@@ -36,3 +36,27 @@ keep = (data.HydroYear >= 1979) & (data.HydroYear <= 2025) & (data.HydroYear ~= 
 data = data(keep, :);
 
 numel(unique(data.HydroYear))
+
+[~, i] = max(data.Maximum);
+data(i, :)
+
+%% Step 5: Annual maximum series
+% Check for empty values in the Maximum column
+fprintf('Empty values in Maximum: %d\n', sum(isnan(data.Maximum)));
+
+% One value per hydrological year: the highest daily maximum
+annualMax = groupsummary(data, 'HydroYear', 'max', 'Maximum');
+annualMax = renamevars(annualMax, 'max_Maximum', 'Qmax');
+
+% Show the three largest floods
+top3 = sortrows(annualMax, 'Qmax', 'descend');
+disp(top3(1:3, {'HydroYear','Qmax'}))
+
+% Plot and save
+figure;
+bar(annualMax.HydroYear, annualMax.Qmax);
+xlabel('Hydrological year');
+ylabel('Annual maximum discharge (m^3/s)');
+title('Annual maximum discharge, Kauerndorf gauge (Schorgast)');
+grid on;
+exportgraphics(gcf, 'figures/annual_maxima.png', 'Resolution', 300);
