@@ -52,7 +52,8 @@ from 46 years of observed data, and compares them with the official values.
   fit underestimates the 5 to 20-year floods.
 - A GEV fit (maximum likelihood, shape k = 0.22) matches the official values up to the 20-year flood (80.9 vs 82 m³/s) but overshoots at longer return periods (HQ100 = 127.9 vs 110 m³/s). 
 - Gumbel underestimates (98.1 m³/s). Depending on the distribution, HQ100 ranges from 98 to 128 m³/s. With only 46 years of data, the estimate for the 100-year flood is an extrapolation and depends strongly on the distribution choice and the shape parameter.
-
+- - All official LfU return levels (HQ2 to HQ100) lie within the bootstrap 95%
+  confidence intervals of both the Gumbel and the GEV fit.
 
 ## Limitations and next steps
 - Gumbel has a fixed shape and cannot follow the curvature of the observed floods.
@@ -69,6 +70,29 @@ from 46 years of observed data, and compares them with the official values.
 
 ![HQ100 bootstrap](figures/hq100_bootstrap.png)
 
-## How to run
-Open MATLAB in the repository folder and run `scripts/flood_frequency.m`.
+## Literature
+- Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme Values*.
+  Springer, London. (GEV distribution, maximum likelihood)
+- Merz, B., Kreibich, H., Schwarze, R., Thieken, A. (2010). Review article
+  "Assessment of economic flood damage". *Natural Hazards and Earth System Sciences*,
+  10, 1697-1724. https://doi.org/10.5194/nhess-10-1697-2010
+- Huizinga, J., de Moel, H., Szewczyk, W. (2017). *Global flood depth-damage
+  functions: Methodology and the database with guidelines*. JRC Technical Report
+  EUR 28552 EN. https://doi.org/10.2760/16510
+- Dottori, F. et al. (2022). A new dataset of river flood hazard maps for Europe and
+  the Mediterranean Basin. *Earth System Science Data*, 14, 1549-1569.
 
+## How to run
+Open MATLAB in the repository folder and run `scripts/run_kauerndorf.m`
+(requires the Statistics and Machine Learning Toolbox).
+
+The analysis is a reusable function and works for any daily discharge file
+(Tageswerte) from www.gkd.bayern.de:
+
+```matlab
+res = flood_frequency_analysis('data/raw/<gauge>.csv', 'StartYear', 1980);
+disp(res.returnLevels)
+```
+
+Hydrological years are used only if at least 90% of the flood season
+(November to April) has data (option `MinFloodSeasonCoverage`).
