@@ -1,0 +1,12 @@
+# MATLAB autosave and temporary files
+*.asv
+*.m~
+*.autosave
+
+# MATLAB compiled and packaged files
+*.mex*
+*.mlappinstall
+*.mltbx
+
+# Mac system files
+.DS_Store
