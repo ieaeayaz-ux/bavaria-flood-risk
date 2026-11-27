@@ -102,3 +102,41 @@ title('Flood frequency curve, Kauerndorf gauge (Schorgast), Gumbel fit');
 legend('Observed annual maxima', 'Gumbel fit', 'Location', 'northwest');
 grid on;
 exportgraphics(gcf, 'figures/flood_frequency_gumbel.png', 'Resolution', 300);
+
+%% Step 8: GEV fit (maximum likelihood)
+
+if isempty(which('gevfit'))
+    error('GEV fit needs the Statistics and Machine Learning Toolbox (not installed).');
+end
+
+parmGEV = gevfit(Q);                % returns [shape k, scale sigma, location mu]
+k     = parmGEV(1);
+sigma = parmGEV(2);
+mu    = parmGEV(3);
+fprintf('GEV parameters: shape k = %.3f, scale = %.2f, location = %.2f\n', k, sigma, mu);
+
+% Return levels from GEV
+QT_gev = gevinv(1 - 1./T, k, sigma, mu);
+
+% Compare Gumbel, GEV and the official LfU values
+Qofficial = [40 57 70 82 98 110]';  % LfU HQ2 ... HQ100, Kauerndorf
+comparison = table(T, round(QT,1), round(QT_gev,1), Qofficial, ...
+    'VariableNames', {'ReturnPeriod_years','Gumbel_m3s','GEV_m3s','Official_LfU_m3s'});
+disp(comparison)
+writetable(comparison, 'results/return_levels_comparison.csv');
+
+%% Step 9: Plot Gumbel, GEV and official values together
+pLine = exp(-exp(-yLine));          % convert the Gumbel scale back to probability
+
+figure;
+plot(yEmp, Qsorted, 'o', 'MarkerFaceColor', [0.2 0.4 0.7]); hold on;
+plot(yLine, u + alpha*yLine, 'r-', 'LineWidth', 1.5);
+plot(yLine, gevinv(pLine, k, sigma, mu), 'b-', 'LineWidth', 1.5);
+plot(yT, Qofficial, 'ks', 'MarkerFaceColor', 'k');
+xticks(yT); xticklabels(string(T));
+xlabel('Return period (years)');
+ylabel('Annual maximum discharge (m^3/s)');
+title('Flood frequency, Kauerndorf gauge (Schorgast): Gumbel vs GEV');
+legend('Observed annual maxima', 'Gumbel', 'GEV', 'Official LfU', 'Location', 'northwest');
+grid on;
+exportgraphics(gcf, 'figures/flood_frequency_gumbel_gev.png', 'Resolution', 300);

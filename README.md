@@ -41,6 +41,9 @@ from 46 years of observed data, and compares them with the official values.
 
 ![Flood frequency curve](figures/flood_frequency_gumbel.png)
 
+
+A GEV fit (maximum likelihood, shape k = 0.22) matches the official values up to the 20-year flood (80.9 vs 82 m³/s) but overshoots at longer return periods (HQ100 = 127.9 vs 110 m³/s). Gumbel underestimates (98.1 m³/s). Depending on the distribution, HQ100 ranges from 98 to 128 m³/s. With only 46 years of data, the estimate for the 100-year flood is an extrapolation and depends strongly on the distribution choice and the shape parameter.
+
 ## Validation
 - The five largest floods in the processed data match the official LfU record
   exactly (largest: 85 m³/s on 28 May 2006), which confirms the data processing.
