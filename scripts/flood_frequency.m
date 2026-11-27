@@ -60,3 +60,40 @@ ylabel('Annual maximum discharge (m^3/s)');
 title('Annual maximum discharge, Kauerndorf gauge (Schorgast)');
 grid on;
 exportgraphics(gcf, 'figures/annual_maxima.png', 'Resolution', 300);
+
+%% Step 6: Gumbel fit (method of moments)
+Q = annualMax.Qmax;          % the 46 annual maxima
+n = numel(Q);
+
+% Gumbel parameters from the mean and standard deviation
+alpha = sqrt(6) * std(Q) / pi;      % scale: how spread out the floods are
+u     = mean(Q) - 0.5772 * alpha;   % location: the "typical" annual flood
+
+% Discharge for chosen return periods
+T  = [2 5 10 20 50 100]';
+yT = -log(-log(1 - 1./T));          % Gumbel reduced variate
+QT = u + alpha * yT;
+
+results = table(T, round(QT,1), 'VariableNames', {'ReturnPeriod_years','Q_m3s'});
+disp(results)
+
+if ~exist('results', 'dir'), mkdir('results'); end
+writetable(results, 'results/return_levels.csv');
+
+%% Step 7: Flood frequency plot
+Qsorted = sort(Q);
+pEmp = (1:n)' / (n+1);              % Weibull plotting position
+yEmp = -log(-log(pEmp));            % observed floods on the Gumbel scale
+
+yLine = linspace(min(yEmp), -log(-log(1 - 1/100)), 100);
+
+figure;
+plot(yEmp, Qsorted, 'o', 'MarkerFaceColor', [0.2 0.4 0.7]); hold on;
+plot(yLine, u + alpha*yLine, 'r-', 'LineWidth', 1.5);
+xticks(yT); xticklabels(string(T));
+xlabel('Return period (years)');
+ylabel('Annual maximum discharge (m^3/s)');
+title('Flood frequency curve, Kauerndorf gauge (Schorgast), Gumbel fit');
+legend('Observed annual maxima', 'Gumbel fit', 'Location', 'northwest');
+grid on;
+exportgraphics(gcf, 'figures/flood_frequency_gumbel.png', 'Resolution', 300);
