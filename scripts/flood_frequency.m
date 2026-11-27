@@ -31,3 +31,8 @@ for y = [2023 2024]
     fprintf('\nHydrological year %d\n', y);
     disp(table(monthNr, nDays, 'VariableNames', {'Month','Days'}))
 end
+
+keep = (data.HydroYear >= 1979) & (data.HydroYear <= 2025) & (data.HydroYear ~= 2024);
+data = data(keep, :);
+
+numel(unique(data.HydroYear))
