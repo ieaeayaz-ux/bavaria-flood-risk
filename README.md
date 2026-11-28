@@ -1,4 +1,12 @@
-# Flood frequency analysis: Schorgast at Kauerndorf (Bavaria)
+# Flood risk analysis: Schorgast at Kauerndorf (Bavaria)
+
+This repository has two parts:
+1. **Flood frequency analysis** (MATLAB): how large is the 100-year flood at the
+   Kauerndorf gauge? *(complete)*
+2. **Flood damage estimate** (QGIS): how much damage would a 100-year flood cause
+   to buildings in Kauerndorf and Untersteinach? *(in progress)*
+
+## Part 1: Flood frequency analysis (MATLAB)
 
 How large is a 100-year flood on the Schorgast at the Kauerndorf gauge?
 This project estimates flood discharges for return periods of 2 to 100 years
@@ -69,6 +77,52 @@ from 46 years of observed data, and compares them with the official values.
  - the narrow Gumbel interval reflects its fixed shape, not higher reliability.
 
 ![HQ100 bootstrap](figures/hq100_bootstrap.png)
+
+## Part 2: Flood damage estimate (QGIS, in progress)
+
+Damage is estimated building by building from three components:
+
+| Component | Data | Source |
+|---|---|---|
+| Hazard | 100-year flood water depth, ~90 m grid | JRC river flood hazard maps for Europe (Baugh et al., 2024) |
+| Exposure | 2,892 building footprints around Kauerndorf and Untersteinach | © OpenStreetMap contributors (ODbL), data state 24 July 2026 |
+| Vulnerability | Depth-damage function for European residential buildings; maximum damage for Germany 783 €/m² (structure 522 + content 261, 2010 prices) | Huizinga et al. (2017) |
+
+Depth-damage function, Europe, residential buildings:
+
+| Water depth (m) | 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|---|---|
+| Damage fraction | 0 | 0.25 | 0.40 | 0.50 | 0.60 | 0.75 | 0.85 | 0.95 | 1.00 |
+
+### Method
+1. Reproject all data to ETRS89 / UTM zone 32N (EPSG:25832) in QGIS.
+2. Assign each building the flood depth at its centroid. At 90 m resolution most
+   buildings fall within a single cell; buildings at the edge of the flooded area
+   are the main source of error.
+3. **Validate the JRC flood map against the official LfU HQ100 maps before using it.**
+4. Damage per building = damage fraction (depth) × 783 €/m² × footprint area,
+   scaled from 2010 to current prices. The building-based maximum damage is used
+   because building footprints are available; only the ground floor is assumed
+   to be damaged.
+5. Map the damage in QGIS (project file: `gis/kauerndorf_damage.qgz`).
+
+### Validation so far
+- **Coverage:** the JRC maps only cover rivers with catchments above 150 km². The
+  Schorgast upstream of Untersteinach is not modelled, so buildings there are missing
+  from the damage estimate even though the LfU map shows flood areas. A missing
+  hazard result does not mean no flood risk.
+- **Overestimation in Untersteinach (Mühlenweg):** the JRC map gives 3.0 to 3.2 m of
+  water at three buildings, but on the LfU HQ100 map these buildings lie outside the
+  flooded area; the 100-year water level (317.75 to 318 m a.s.l.) stays within the
+  river channel. The 90 m JRC cells merge the channel with the higher ground next to
+  it and overestimate flooding of nearby buildings.
+- **Kauerndorf (Mühlberg, along the B289):** on the LfU HQ100 map most buildings stay
+  dry; the comparison with the JRC map is pending.
+
+### Next steps
+- Compare all buildings systematically: flooded or dry according to JRC vs. LfU.
+- Decide, based on this comparison, how far the JRC map can be used for the damage
+  estimate, then calculate and map the damage.
 
 ## Literature
 - Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme Values*.
