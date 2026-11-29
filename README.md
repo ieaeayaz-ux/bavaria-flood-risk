@@ -250,6 +250,54 @@ maps in `data/raw/`, see Part 2).
   EUR 28552 EN. https://doi.org/10.2760/16510
 - Dottori, F. et al. (2022). A new dataset of river flood hazard maps for Europe and
   the Mediterranean Basin. *Earth System Science Data*, 14, 1549-1569.
+- Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill.
+
+  
+  ## Part 4: 1D hydraulic model (HEC-RAS)
+
+### Aim
+Compute the HQ100 water level of the Schorgast at Untersteinach with a 1D steady-flow model and compare it with the official LfU HQ100 water level.
+
+### Data
+- Terrain: DGM1 (1 m digital terrain model), Bayerische Vermessungsverwaltung, geodaten.bayern.de (OpenData). Tiles merged in QGIS, EPSG:25832.
+- Reference water level: LfU Bayern, HQ100 water depths (UmweltAtlas WMS), 317.75 m at the comparison point (UTM 680899, 5555926).
+- Discharge: HQ100 = 110 m³/s at the Kauerndorf gauge (LfU, 1979–2021), catchment 247.2 km².
+
+### Model setup
+- Software: HEC-RAS 7.0.2, 1D steady flow, subcritical regime.
+- Geometry built in RAS Mapper: river centreline of the Schorgast, 17 cross-sections (river stations 2042 to 5058), drawn perpendicular to the valley and spaced more closely at the Untere Steinach confluence.
+- Bank stations set manually in each cross-section at the edges of the channel incision.
+- Manning's n: channel 0.035, floodplains 0.05 (typical values after Chow, 1959).
+- Downstream boundary: normal depth, slope 0.0025 (bed elevation difference of 7.53 m over 3016 m between the first and last cross-section).
+
+### Discharge above the confluence
+The Kauerndorf HQ100 includes the Untere Steinach. The Schorgast catchment above the confluence was estimated as 247.2 − 139.45 = 107.75 km² (slightly overestimated, since it includes the area between the confluence and the gauge). Three scenarios were run, with 110 m³/s below the confluence (from cross-section 3505) in all of them:
+- Split48: linear area ratio, 107.75 / 247.2 × 110 = 48 m³/s
+- Power62: area ratio with exponent 0.7, giving about 62 m³/s (flood peaks scale less than linearly with catchment area)
+- Full110: 110 m³/s, conservative upper bound
+
+### Results (cross-section 4032, LfU HQ100 = 317.75 m)
+| Run | Flow above confluence | Floodplain n | Water level | Difference to LfU |
+|---|---|---|---|---|
+| Split48 | 48 m³/s | 0.05 | 317.34 m | −0.41 m |
+| Power62 | 62 m³/s | 0.05 | 317.49 m | −0.26 m |
+| Power62 | 62 m³/s | 0.07 | 317.57 m | −0.18 m |
+| Full110 | 110 m³/s | 0.05 | 317.86 m | +0.11 m |
+
+### Findings
+- The LfU water level lies between the scenarios. The flow assumption above the confluence has the largest effect (0.52 m between 48 and 110 m³/s).
+- Increasing the floodplain roughness by 40% raises the water level by only 0.08 m at this section.
+- Doubling the flow raises the water level by about half a metre, because the wide, flat valley floor spreads additional water sideways. In this valley the flooded area grows faster than the flood depth.
+- Matching the LfU value through the discharge alone would require about 95 m³/s from the Schorgast, which is implausible given the catchment sizes. The remaining difference more likely comes from model simplifications.
+
+### Limitations
+- Bridges in Untersteinach are not yet included; they would raise upstream water levels.
+- The river centreline cuts across meanders, so channel lengths are underestimated and the bed slope slightly overestimated.
+- DGM1 is laser-scanned and does not capture the channel bed below the water surface, so the channel cross-section is underestimated.
+- Steady 1D flow with normal-depth boundary; the model is compared at one point only.
+
+### Files
+`hecras/`: HEC-RAS project, geometry, flow and plan files, and the projection file. The terrain (DGM1) is not included because of its size; it can be downloaded from geodaten.bayern.de.
 
 ## How to run
 Open MATLAB in the repository folder and run `scripts/run_kauerndorf.m`
