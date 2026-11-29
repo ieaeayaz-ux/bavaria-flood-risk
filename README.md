@@ -1,12 +1,31 @@
 # Flood risk analysis: Schorgast at Kauerndorf (Bavaria)
 
-This repository has two parts:
+A four-part flood risk study of the Schorgast in Upper Franconia, from flood statistics
+to hydraulics and damage. Every step is checked against official data of the Bavarian
+Environment Agency (LfU).
+
 1. **Flood frequency analysis** (MATLAB): how large is the 100-year flood at the
-   Kauerndorf gauge? *(complete)*
+   Kauerndorf gauge?
 2. **Flood damage estimate** (QGIS): how much damage would a 100-year flood cause
-   to buildings in Kauerndorf and Untersteinach? *(complete)*
+   to residential buildings in Kauerndorf, Untersteinach and Fölschnitz?
 3. **Expected annual damage** (Python): how much flood damage should the area expect
-   per year, across all flood sizes? *(complete)*
+   per year, across all flood sizes?
+4. **1D hydraulic model** (HEC-RAS): does a simple model of the river reproduce the
+   official 100-year water level at Untersteinach?
+
+## Key results
+
+| Part | Result |
+|---|---|
+| 1 | HQ100 = 98 m³/s (Gumbel) to 128 m³/s (GEV); all official LfU return levels (HQ2 to HQ100) lie within the 95% bootstrap intervals of both fits. |
+| 2 | 90 residential buildings flooded on the JRC map; 43 of them are dry on the official LfU map. Damage: €13.8 million (JRC only) vs. €6.5 million (corrected), in 2025 prices. |
+| 3 | Expected annual damage €1.3 to 3.8 million per year (2025 prices), strongly overestimated because the JRC maps flood the same 90 buildings from the 10-year flood onwards. |
+| 4 | The official LfU HQ100 water level lies within the modelled range (−0.41 to +0.11 m); the discharge assumption matters far more than roughness (+0.08 m for 40% higher floodplain roughness). |
+
+**Prices:** damage is calculated in 2010 prices (Huizinga et al., 2017) and converted
+to 2025 prices with the Destatis construction price index for residential buildings
+(2025 = 132.6, 2010 ≈ 71, base 2021 = 100; factor 1.87). Both price levels are given
+in the tables below.
 
 ## Part 1: Flood frequency analysis (MATLAB)
 
@@ -14,21 +33,22 @@ How large is a 100-year flood on the Schorgast at the Kauerndorf gauge?
 This project estimates flood discharges for return periods of 2 to 100 years
 from 46 years of observed data, and compares them with the official values.
 
-## Data
+### Data
 - Daily discharge (daily mean, maximum, minimum), Kauerndorf gauge (no. 24117008),
   catchment area 247.2 km², November 1978 to 2026.
 - Source: Bayerisches Landesamt für Umwelt, www.gkd.bayern.de
 
-## Method
-1. Read the daily data (MATLAB, `scripts/flood_frequency.m`).
+### Method
+1. Read the daily data (MATLAB function `scripts/flood_frequency_analysis.m`, called from `scripts/run_kauerndorf.m`).
 2. Assign each day to its hydrological year (1 November to 31 October).
 3. Check data gaps per year and per month.
 4. Keep only complete years.
 5. Take the highest **daily maximum** of each year (annual maximum series).
-6. Fit a Gumbel distribution (method of moments) and calculate return levels.
-7. Plot the flood frequency curve and compare with official LfU values.
+6. Fit a Gumbel distribution (method of moments) and a GEV distribution (maximum likelihood) and calculate return levels.
+7. Estimate 95% confidence intervals by bootstrap resampling (1,000 samples).
+8. Plot the flood frequency curves and compare with the official LfU values.
 
-## Data quality decisions
+### Data quality decisions
 - Years with missing data in the flood season (November to April) were excluded:
   1954 (single value), 2024 (November, April to June missing) and 2026 (incomplete).
   2023 was kept because only September and October are missing.
@@ -39,7 +59,7 @@ from 46 years of observed data, and compares them with the official values.
 
 ![Annual maxima](figures/annual_maxima.png)
 
-## Results
+### Results
 
 | Return period (years) | Gumbel, this study (m³/s) | Official LfU (m³/s) |
 |---|---|---|
@@ -53,7 +73,7 @@ from 46 years of observed data, and compares them with the official values.
 
 ![Gumbel vs GEV](figures/flood_frequency_gumbel_gev.png)
 
-## Validation
+### Validation
 - The five largest floods in the processed data match the official LfU record
   exactly (largest: 85 m³/s on 28 May 2006), which confirms the data processing.
 - Restricting the record to 1979 to 2021 (the LfU reference period) changed HQ100
@@ -65,7 +85,7 @@ from 46 years of observed data, and compares them with the official values.
 - - All official LfU return levels (HQ2 to HQ100) lie within the bootstrap 95%
   confidence intervals of both the Gumbel and the GEV fit.
 
-## Limitations and next steps
+### Limitations and next steps
 - Gumbel has a fixed shape and cannot follow the curvature of the observed floods.
   Next step: fit a GEV distribution and compare.
 - No floods above 60 m³/s occurred after 2012. The method assumes flood behaviour
@@ -236,24 +256,10 @@ other.
   the overestimation of frequent floods by the JRC map.
 
 ### How to run
-`python3 scripts/ead_analysis.py` from the repository folder (requires the six JRC flood
-maps in `data/raw/`, see Part 2).
+`python3 scripts/ead_analysis.py` from the repository folder. It needs the six JRC flood
+maps in `data/raw/`; see "Data and reproduction" below for the download link and file names.
 
-## Literature
-- Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme Values*.
-  Springer, London. (GEV distribution, maximum likelihood)
-- Merz, B., Kreibich, H., Schwarze, R., Thieken, A. (2010). Review article
-  "Assessment of economic flood damage". *Natural Hazards and Earth System Sciences*,
-  10, 1697-1724. https://doi.org/10.5194/nhess-10-1697-2010
-- Huizinga, J., de Moel, H., Szewczyk, W. (2017). *Global flood depth-damage
-  functions: Methodology and the database with guidelines*. JRC Technical Report
-  EUR 28552 EN. https://doi.org/10.2760/16510
-- Dottori, F. et al. (2022). A new dataset of river flood hazard maps for Europe and
-  the Mediterranean Basin. *Earth System Science Data*, 14, 1549-1569.
-- Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill.
-
-  
-  ## Part 4: 1D hydraulic model (HEC-RAS)
+## Part 4: 1D hydraulic model (HEC-RAS)
 
 ### Aim
 Compute the HQ100 water level of the Schorgast at Untersteinach with a 1D steady-flow model and compare it with the official LfU HQ100 water level.
@@ -297,11 +303,38 @@ The Kauerndorf HQ100 includes the Untere Steinach. The Schorgast catchment above
 - Steady 1D flow with normal-depth boundary; the model is compared at one point only.
 
 ### Files
-`hecras/`: HEC-RAS project, geometry, flow and plan files, and the projection file. The terrain (DGM1) is not included because of its size; it can be downloaded from geodaten.bayern.de.
+`hecras_small/` (HEC-RAS 7.0.2, SI units):
+- `Schorgas.prj`: project file.
+- `Schorgas.g01`: geometry, floodplain n = 0.05; `Schorgas.g02`: geometry with floodplain n = 0.07 (sensitivity run).
+- `Schorgas.f01`: steady flow file with the three discharge scenarios (Split48, Power62, Full110).
+- `Schorgas.p01`, `Schorgas.p02`: plans for the two geometries.
+- `Schorgas.rasmap`: RAS Mapper settings; `ETRS89_UTM32N.prj`: projection (EPSG:25832).
+
+The terrain (DGM1) and the large result files (`.hdf`) are not included because of their size; the terrain can be downloaded from geodaten.bayern.de.
+
+## Data and reproduction
+
+**Included in this repository**
+- `data/raw/kauerndorf_daily.csv`: daily discharge, Kauerndorf gauge (GKD Bayern).
+- `data/raw/kauerndorf_buildings_osm.geojson`: building footprints (© OpenStreetMap contributors, ODbL).
+- `data/raw/jrc_depth_damage_functions.xlsx`: JRC depth-damage functions (Huizinga et al., 2017).
+- `gis/`: QGIS project and the GeoPackage with the 90 flooded buildings.
+- `hecras_small/`: HEC-RAS project, geometry, flow and plan files (Part 4).
+
+**Not included (too large), download before running**
+- JRC flood hazard maps for Europe, six return periods, from
+  https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/
+  Save these files in `data/raw/`:
+  `Europe_RP10_filled_depth.tif`, `Europe_RP20_filled_depth.tif`,
+  `Europe_RP50_filled_depth.tif`, `Europe_RP100_filled_depth.tif`,
+  `Europe_RP200_filled_depth.tif`, `Europe_RP500_filled_depth.tif`.
+- DGM1 terrain (1 m) for Part 4, from https://geodaten.bayern.de/opengeodata/
+  (Digitales Geländemodell 1 m, 1 km tiles around Untersteinach, EPSG:25832).
 
 ## How to run
-Open MATLAB in the repository folder and run `scripts/run_kauerndorf.m`
-(requires the Statistics and Machine Learning Toolbox).
+
+**Part 1 (MATLAB, Statistics and Machine Learning Toolbox):** open MATLAB in the
+repository folder and run `scripts/run_kauerndorf.m`.
 
 The analysis is a reusable function and works for any daily discharge file
 (Tageswerte) from www.gkd.bayern.de:
@@ -313,3 +346,26 @@ disp(res.returnLevels)
 
 Hydrological years are used only if at least 90% of the flood season
 (November to April) has data (option `MinFloodSeasonCoverage`).
+
+**Part 2 (QGIS):** open `gis/Kauerndorf_damage.qgz`.
+
+**Part 3 (Python 3 with geopandas, rasterio, numpy, pandas, matplotlib):** download the
+six JRC maps (see above), then run `python3 scripts/ead_analysis.py`.
+
+**Part 4 (HEC-RAS 7.0.2, Windows):** download the DGM1 tiles, merge them in QGIS, open
+the project in `hecras_small/`, create the terrain in RAS Mapper and run the steady flow plan.
+
+## Literature
+- Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme Values*.
+  Springer, London. (GEV distribution, maximum likelihood)
+- Merz, B., Kreibich, H., Schwarze, R., Thieken, A. (2010). Review article
+  "Assessment of economic flood damage". *Natural Hazards and Earth System Sciences*,
+  10, 1697-1724. https://doi.org/10.5194/nhess-10-1697-2010
+- Huizinga, J., de Moel, H., Szewczyk, W. (2017). *Global flood depth-damage
+  functions: Methodology and the database with guidelines*. JRC Technical Report
+  EUR 28552 EN. https://doi.org/10.2760/16510
+- Dottori, F. et al. (2022). A new dataset of river flood hazard maps for Europe and
+  the Mediterranean Basin. *Earth System Science Data*, 14, 1549-1569.
+- Baugh, C. et al. (2024). River flood hazard maps for Europe. European Commission,
+  Joint Research Centre (JRC), CEMS-EFAS flood hazard dataset.
+- Chow, V. T. (1959). *Open-Channel Hydraulics*. McGraw-Hill.
