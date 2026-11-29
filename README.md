@@ -5,6 +5,8 @@ This repository has two parts:
    Kauerndorf gauge? *(complete)*
 2. **Flood damage estimate** (QGIS): how much damage would a 100-year flood cause
    to buildings in Kauerndorf and Untersteinach? *(complete)*
+3. **Expected annual damage** (Python): how much flood damage should the area expect
+   per year, across all flood sizes? *(complete)*
 
 ## Part 1: Flood frequency analysis (MATLAB)
 
@@ -174,6 +176,68 @@ behind flood defences.
 ### Next steps
 - Compare JRC and LfU water depths for the 47 flooded buildings, if LfU depth data
   become available as a dataset.
+
+## Part 3: Expected annual damage (Python)
+
+How much flood damage should Kauerndorf, Untersteinach and Fölschnitz expect per year,
+across all flood sizes? The expected annual damage (EAD) is the loss metric used in
+(re)insurance pricing.
+
+### Method
+Script: `scripts/ead_analysis.py` (Python: geopandas, rasterio, numpy, pandas, matplotlib).
+1. Residential buildings: same rule as in Part 2 (1,889 in the study box).
+2. Water depth at each building centroid from the JRC flood maps for the 10-, 20-, 50-,
+   100-, 200- and 500-year floods.
+3. Damage per building with the Huizinga et al. (2017) curve and 783 €/m² (2010 prices).
+4. EAD = area under damage vs. annual probability (trapezoids between the six return
+   periods). Floods rarer than 500 years keep the 500-year damage. Two variants for
+   floods more frequent than 10 years: no damage (low) or a linear rise from zero at the
+   2-year flood to the 10-year damage (high).
+
+**Validation:** for the 100-year flood the script reproduces the QGIS result of Part 2
+exactly (90 flooded residential buildings, €7.37 million), so both tools confirm each
+other.
+
+### Results
+
+| Return period (years) | Flooded buildings | Damage, 2010 prices | Damage, 2025 prices |
+|---|---|---|---|
+| 10  | 90 | €6.66 million | €12.5 million |
+| 20  | 90 | €6.96 million | €13.0 million |
+| 50  | 90 | €7.21 million | €13.5 million |
+| 100 | 90 | €7.37 million | €13.8 million |
+| 200 | 90 | €7.50 million | €14.0 million |
+| 500 | 90 | €7.65 million | €14.3 million |
+
+| EAD variant | 2010 prices | 2025 prices |
+|---|---|---|
+| Low (no damage below the 10-year flood) | €0.70 million per year | €1.31 million per year |
+| High (linear rise from the 2-year flood) | €2.03 million per year | €3.80 million per year |
+
+![Risk curve](figures/risk_curve.png)
+
+### Finding: the JRC maps are not suitable for EAD in this valley
+- The JRC map floods **the same 90 buildings already in a 10-year flood**; larger floods
+  only add depth, so damage rises by just 15% from the 10- to the 500-year flood.
+- This is not plausible: it would mean these houses suffer about 40% damage every ten
+  years on average, while the largest flood recorded at Kauerndorf since 1979 was
+  roughly a 40-year event (Part 1).
+- The official LfU map for frequent floods (HQhäufig, about 5 to 20 years) floods
+  **no houses** in Kauerndorf and Untersteinach and at most a few in Fölschnitz.
+- Because frequent floods dominate the EAD, the computed EAD is **strongly
+  overestimated**. A continental 90 m flood map fills narrow valley floors already in
+  frequent floods and ignores local flood defences; a reliable EAD here needs local
+  hydraulic models such as the LfU maps.
+
+### Limitations
+- All limitations of Part 2 apply (JRC depths, visual LfU comparison, one damage curve).
+- The tail assumptions (no or linearly rising damage below the 10-year flood, constant
+  damage above the 500-year flood) are simplifications; they are small compared with
+  the overestimation of frequent floods by the JRC map.
+
+### How to run
+`python3 scripts/ead_analysis.py` from the repository folder (requires the six JRC flood
+maps in `data/raw/`, see Part 2).
 
 ## Literature
 - Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme Values*.
