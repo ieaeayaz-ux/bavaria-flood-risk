@@ -4,7 +4,7 @@ This repository has two parts:
 1. **Flood frequency analysis** (MATLAB): how large is the 100-year flood at the
    Kauerndorf gauge? *(complete)*
 2. **Flood damage estimate** (QGIS): how much damage would a 100-year flood cause
-   to buildings in Kauerndorf and Untersteinach? *(in progress)*
+   to buildings in Kauerndorf and Untersteinach? *(complete)*
 
 ## Part 1: Flood frequency analysis (MATLAB)
 
@@ -78,7 +78,7 @@ from 46 years of observed data, and compares them with the official values.
 
 ![HQ100 bootstrap](figures/hq100_bootstrap.png)
 
-## Part 2: Flood damage estimate (QGIS, in progress)
+## Part 2: Flood damage estimate (QGIS)
 
 Damage is estimated building by building from three components:
 
@@ -106,23 +106,74 @@ Depth-damage function, Europe, residential buildings:
    to be damaged.
 5. Map the damage in QGIS (project file: `gis/kauerndorf_damage.qgz`).
 
-### Validation so far
-- **Coverage:** the JRC maps only cover rivers with catchments above 150 km². The
-  Schorgast upstream of Untersteinach is not modelled, so buildings there are missing
-  from the damage estimate even though the LfU map shows flood areas. A missing
+### Study area
+The study area covers the Schorgast and the Weißer Main around their confluence at
+Kauerndorf, including Untersteinach (upstream on the Schorgast) and Fölschnitz (on the
+Weißer Main). The damage estimate is based on the 100-year flood map, not on the
+Kauerndorf gauge alone.
+
+### Building selection
+- 130 buildings lie inside the JRC 100-year flood area.
+- 90 of them are treated as residential: buildings tagged `house`, `apartments`,
+  `residential`, `detached`, `semidetached_house`, `terrace` or `farm`, plus untagged
+  buildings (`yes`) with a footprint of at least 40 m². Most untagged buildings in these
+  villages are houses; smaller ones are mostly sheds and garages.
+
+### Validation against the official LfU map
+Each of the 90 buildings was compared with the LfU HQ100 water depth map (WMS,
+Bayerisches Landesamt für Umwelt, CC BY-SA 4.0), including the separate layer for areas
+behind flood defences.
+
+| Result | Buildings |
+|---|---|
+| Flooded in both JRC and LfU | **47** |
+| JRC flooded, LfU dry: higher ground missed by the 90 m JRC cells | 34 (30 Untersteinach, 4 Fölschnitz) |
+| JRC flooded, LfU dry: behind flood defences (ignored by JRC) | 9 (Untersteinach) |
+| **Total JRC flooded (residential)** | **90** |
+
+- **Untersteinach:** the LfU map floods none of the 39 buildings that the JRC map floods.
+  Along Seer Straße and Mühlenweg, houses stand on slightly higher ground between two
+  river channels; the 90 m JRC cells merge the channels with this strip and give the
+  houses about 3 m of water. Nine further buildings lie behind flood defences, which the
+  JRC map does not account for.
+- **Kauerndorf and Fölschnitz:** in the wide, low confluence area, JRC and LfU agree for
+  nearly all buildings.
+- **Coverage:** the JRC map does not cover the Schorgast upstream of Untersteinach
+  (catchment below 150 km²), so buildings there are missing from the estimate. A missing
   hazard result does not mean no flood risk.
-- **Overestimation in Untersteinach (Mühlenweg):** the JRC map gives 3.0 to 3.2 m of
-  water at three buildings, but on the LfU HQ100 map these buildings lie outside the
-  flooded area; the 100-year water level (317.75 to 318 m a.s.l.) stays within the
-  river channel. The 90 m JRC cells merge the channel with the higher ground next to
-  it and overestimate flooding of nearby buildings.
-- **Kauerndorf (Mühlberg, along the B289):** on the LfU HQ100 map most buildings stay
-  dry; the comparison with the JRC map is pending.
+
+### Results
+
+| Estimate | Buildings | Damage, 2010 prices | Damage, 2025 prices |
+|---|---|---|---|
+| JRC map only | 90 | €7.37 million | ≈ €13.8 million |
+| Corrected (only buildings LfU also floods) | 47 | €3.47 million | ≈ €6.5 million |
+
+- **The JRC map alone more than doubles the damage estimate** (factor 2.1).
+- **53% of the JRC damage** comes from buildings that stay dry on the official map.
+- Prices were scaled from 2010 to 2025 with the German construction price index for
+  residential buildings (Destatis; 2025 = 132.6, 2010 ≈ 71, base 2021 = 100), a factor
+  of about 1.87.
+
+![Damage map: JRC vs. LfU](figures/damage_map.png)
+
+### Limitations
+- The corrected estimate still uses JRC water depths for the 47 buildings. Where LfU
+  depths could be read (Fölschnitz), they were mostly 0 to 0.5 m against about 1.3 m in
+  JRC, so the corrected damage is probably still too high.
+- The LfU map is view-only (WMS), so buildings were classified visually.
+- Only the ground floor is assumed to be damaged; one damage curve and one maximum damage
+  value are used for all residential buildings; OpenStreetMap may miss buildings.
+- A failure of the flood defences in Untersteinach (9 buildings) is not assessed.
+
+### Files
+- `gis/kauerndorf_damage.qgz`: QGIS project
+- `gis/residential_flooded_jrc.gpkg`: the 90 buildings with area, JRC depth (`jrc_1`),
+  LfU classification (`lfu_dry`) and damage (`damaga_eur`, 2010 prices)
 
 ### Next steps
-- Compare all buildings systematically: flooded or dry according to JRC vs. LfU.
-- Decide, based on this comparison, how far the JRC map can be used for the damage
-  estimate, then calculate and map the damage.
+- Compare JRC and LfU water depths for the 47 flooded buildings, if LfU depth data
+  become available as a dataset.
 
 ## Literature
 - Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme Values*.
