@@ -1,0 +1,32 @@
+Flow Title=HQ100
+Program Version=7.02
+Number of Profiles= 3 
+Profile Names=Split48,Full110,Power62
+River Rch & RM=Schorgast,Untersteinach   ,5058    
+      48     110      62
+River Rch & RM=Schorgast,Untersteinach   ,3505    
+     110     110     110
+Boundary for River Rch & Prof#=River (Missing),Reach (Missing) , 1 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0025
+Boundary for River Rch & Prof#=River (Missing),Reach (Missing) , 2 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0025
+Boundary for River Rch & Prof#=Schorgast,Untersteinach   , 1 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0025
+Boundary for River Rch & Prof#=Schorgast,Untersteinach   , 2 
+Up Type= 0 
+Dn Type= 3 
+Dn Slope=0.0025
+DSS Import StartDate=
+DSS Import StartTime=
+DSS Import EndDate=
+DSS Import EndTime=
+DSS Import GetInterval= 0 
+DSS Import Interval=
+DSS Import GetPeak= 0 
+DSS Import FillOption= 0 
