@@ -104,7 +104,7 @@ Depth-damage function, Europe, residential buildings:
    scaled from 2010 to current prices. The building-based maximum damage is used
    because building footprints are available; only the ground floor is assumed
    to be damaged.
-5. Map the damage in QGIS (project file: `gis/kauerndorf_damage.qgz`).
+5. Map the damage in QGIS (project file: `gis/Kauerndorf_damage.qgz`).
 
 ### Study area
 The study area covers the Schorgast and the Weißer Main around their confluence at
@@ -167,7 +167,7 @@ behind flood defences.
 - A failure of the flood defences in Untersteinach (9 buildings) is not assessed.
 
 ### Files
-- `gis/kauerndorf_damage.qgz`: QGIS project
+- `gis/Kauerndorf_damage.qgz`: QGIS project
 - `gis/residential_flooded_jrc.gpkg`: the 90 buildings with area, JRC depth (`jrc_1`),
   LfU classification (`lfu_dry`) and damage (`damaga_eur`, 2010 prices)
 
