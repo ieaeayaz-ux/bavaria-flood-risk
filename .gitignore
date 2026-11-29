@@ -12,3 +12,4 @@
 .DS_Store
 data/raw/*.tif
 data/raw/*.tif
+data/raw/*.aux.xml
