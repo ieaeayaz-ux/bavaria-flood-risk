@@ -86,6 +86,7 @@ ax.plot(res["return_period"], res["damage_2025_eur"] / 1e6, "o-", color="#1f4e79
 ax.set_xscale("log")
 ax.set_xticks(RPS)
 ax.set_xticklabels(RPS)
+ax.set_ylim(bottom=0)
 ax.set_xlabel("Return period (years)")
 ax.set_ylabel("Direct residential damage (million EUR, 2025 prices)")
 ax.set_title("Flood damage by return period, Kauerndorf area (JRC flood maps)")
